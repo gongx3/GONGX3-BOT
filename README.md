@@ -176,7 +176,9 @@ python bot.py
 - **VPS Ubuntu** (แนะนำถ้าอยากได้ครบ): `sudo bash deploy/install.sh` แล้วจัดการด้วย `systemctl`
 - **Oracle Cloud Always Free (ฟรีถาวร)**: ดู [`deploy/ORACLE-FREE.md`](deploy/ORACLE-FREE.md)
 - **Docker**: `docker compose up -d --build`
-- **Windows เครื่องตัวเอง**: Scheduled Task ชื่อ `GONGX3 BOT` (ติดตั้งไว้แล้ว)
+- **Windows เครื่องตัวเอง**: มี 2 Scheduled Task
+  - `GONGX3 BOT` — บอทเต็มรูปแบบ (แจ้งเตือนเอง) **ปิดไว้** เมื่อใช้ GitHub Actions
+  - `GONGX3 BOT (commands)` — โหมด commands-only เปิดตอนล็อกอิน ตอบ slash command อย่างเดียว (ไม่แจ้งซ้ำ)
 
 ไฟล์ที่เตรียมไว้ให้: `deploy/yt-notifier.service`, `deploy/install.sh`,
 `Dockerfile`, `docker-compose.yml`, `deploy/README-DEPLOY.md`
