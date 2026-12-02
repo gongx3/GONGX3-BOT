@@ -171,7 +171,9 @@ python bot.py
 บอทจะแจ้งเตือนเฉพาะตอนโปรเซสยังรันอยู่ ถ้าไม่อยากเปิดคอมทิ้งไว้ 24 ชม.
 ให้ย้ายไปเซิร์ฟเวอร์ — ดูคู่มือละเอียดที่ [`deploy/README-DEPLOY.md`](deploy/README-DEPLOY.md)
 
-- **VPS Ubuntu** (แนะนำ): `sudo bash deploy/install.sh` แล้วจัดการด้วย `systemctl`
+- **GitHub Actions (ฟรี ไม่ใช้บัตร)**: ดู [`deploy/GITHUB-ACTIONS.md`](deploy/GITHUB-ACTIONS.md)
+  — แจ้งเตือนอย่างเดียว ไม่มี slash command และช้าได้ 5–20 นาที
+- **VPS Ubuntu** (แนะนำถ้าอยากได้ครบ): `sudo bash deploy/install.sh` แล้วจัดการด้วย `systemctl`
 - **Oracle Cloud Always Free (ฟรีถาวร)**: ดู [`deploy/ORACLE-FREE.md`](deploy/ORACLE-FREE.md)
 - **Docker**: `docker compose up -d --build`
 - **Windows เครื่องตัวเอง**: Scheduled Task ชื่อ `GONGX3 BOT` (ติดตั้งไว้แล้ว)
