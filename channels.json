@@ -1,0 +1,11 @@
+{
+  "_comment": "เพิ่มช่อง YouTube ที่จะติดตามได้หลายช่อง โดยคัดลอกบล็อกด้านล่างแล้วแก้ค่า youtube_channel_id / discord_channel_id (หา ID ด้วยคำสั่ง: python resolve_channel.py @ชื่อช่อง)",
+  "channels": [
+    {
+      "name": "GONGX3",
+      "youtube_channel_id": "UCBqg3n73d2F8Xq_rZNEr5Ig",
+      "discord_channel_id": 1577667533832585217,
+      "notify_role_id": null
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+name: Keepalive
+
+# GitHub ปิด scheduled workflow อัตโนมัติถ้า repo ไม่มี activity 60 วัน
+# workflow นี้จะ commit เวลาปัจจุบันเดือนละครั้งเพื่อกันไม่ให้ notifier ถูกปิด
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: เขียน heartbeat
+        run: |
+          mkdir -p state
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > state/heartbeat.txt
+          if [ -z "$(git status --porcelain state/heartbeat.txt)" ]; then
+            echo "ไม่มีการเปลี่ยนแปลง"
+            exit 0
+          fi
+          git config user.name "gongx3-bot"
+          git config user.email "gongx3-bot@users.noreply.github.com"
+          git add state/heartbeat.txt
+          git commit -m "keepalive: $(date -u +%Y-%m-%d)"
+          git push origin "HEAD:$GITHUB_REF_NAME"

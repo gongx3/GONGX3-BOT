@@ -1,0 +1,12 @@
+# ให้ไฟล์ที่รันบน Linux (GitHub Actions) ใช้ LF เสมอ กัน error แบบ /bin/sh^M
+* text=auto
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.service text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

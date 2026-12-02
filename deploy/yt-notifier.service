@@ -1,0 +1,19 @@
+[Unit]
+Description=GONGX3 BOT - YouTube to Discord notifier
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=ytbot
+Group=ytbot
+WorkingDirectory=/opt/yt-notifier
+ExecStart=/opt/yt-notifier/.venv/bin/python -u bot.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
