@@ -6,6 +6,7 @@
 
 ตัวเลือกที่รองรับ (อ่านจาก environment variable):
     DISCORD_WEBHOOK_URL     URL ของ webhook ในห้อง Discord (แนะนำ ง่ายและปลอดภัย)
+    DISCORD_WEBHOOK_URLS    webhook เพิ่มเติม คั่นด้วย comma (ส่งหลายห้อง/หลายเซิร์ฟเวอร์)
     DISCORD_TOKEN           โทเคนบอท (ใช้แทน webhook ได้) + discord_channel_id ใน channels.json
     IGNORE_SHORTS           true = ข้าม Shorts
     IGNORE_KEYWORDS         คำที่เจอในชื่อ/คำอธิบายแล้วข้าม คั่นด้วย comma
@@ -213,29 +214,54 @@ def build_payload(
     return payload
 
 
+def webhook_urls() -> list[str]:
+    """รวม webhook ทั้งหมด: DISCORD_WEBHOOK_URL + DISCORD_WEBHOOK_URLS (คั่นด้วย comma/ขึ้นบรรทัดใหม่)"""
+    candidates: list[str] = [os.getenv("DISCORD_WEBHOOK_URL") or ""]
+    candidates += (os.getenv("DISCORD_WEBHOOK_URLS") or "").replace("\n", ",").split(",")
+
+    urls: list[str] = []
+    for candidate in candidates:
+        url = candidate.strip()
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
 async def send_payload(
     session: aiohttp.ClientSession, channel: dict, payload: dict
 ) -> None:
-    webhook = (os.getenv("DISCORD_WEBHOOK_URL") or "").strip()
-    if webhook:
-        separator = "&" if "?" in webhook else "?"
-        url = f"{webhook}{separator}wait=true"
-        headers = {}
-    else:
-        token = (os.getenv("DISCORD_TOKEN") or "").strip()
-        channel_id = channel["discord_channel_id"]
-        if not token:
-            raise SystemExit(
-                "ยังไม่ได้ตั้ง DISCORD_WEBHOOK_URL หรือ DISCORD_TOKEN "
-                "(ดูวิธีตั้งใน deploy/GITHUB-ACTIONS.md)"
+    urls = webhook_urls()
+    if urls:
+        errors: list[str] = []
+        for url in urls:
+            separator = "&" if "?" in url else "?"
+            try:
+                async with session.post(f"{url}{separator}wait=true", json=payload) as response:
+                    if response.status >= 300:
+                        body = await response.text()
+                        errors.append(f"{response.status}: {body[:200]}")
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{type(exc).__name__}: {exc}")
+        if errors:
+            raise RuntimeError(
+                f"ส่ง webhook {len(errors)}/{len(urls)} ที่ไม่สำเร็จ: " + " | ".join(errors)
             )
-        if not channel_id.isdigit():
-            raise SystemExit(
-                f"ช่อง {channel['name']}: discord_channel_id ไม่ถูกต้อง ({channel_id!r})"
-            )
-        url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
-        headers = {"Authorization": f"Bot {token}"}
+        return
 
+    token = (os.getenv("DISCORD_TOKEN") or "").strip()
+    channel_id = channel["discord_channel_id"]
+    if not token:
+        raise SystemExit(
+            "ยังไม่ได้ตั้ง DISCORD_WEBHOOK_URL / DISCORD_WEBHOOK_URLS หรือ DISCORD_TOKEN "
+            "(ดูวิธีตั้งใน deploy/GITHUB-ACTIONS.md)"
+        )
+    if not channel_id.isdigit():
+        raise SystemExit(
+            f"ช่อง {channel['name']}: discord_channel_id ไม่ถูกต้อง ({channel_id!r})"
+        )
+
+    url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+    headers = {"Authorization": f"Bot {token}"}
     async with session.post(url, json=payload, headers=headers) as response:
         if response.status >= 300:
             body = await response.text()
@@ -332,7 +358,7 @@ async def process_channel(
     if len(entry["ids"]) > MAX_IDS_PER_CHANNEL:
         entry["ids"] = entry["ids"][-MAX_IDS_PER_CHANNEL:]
 
-    if posted == 0 and not dry_run:
+    if posted == 0:
         log(f"[{channel['name']}] ไม่มีคลิปใหม่")
 
     return changed
@@ -341,6 +367,10 @@ async def process_channel(
 async def run(args: argparse.Namespace) -> int:
     channels = load_channels()
     state = load_state()
+
+    targets = webhook_urls()
+    if targets:
+        log(f"เป้าหมายแจ้งเตือน: webhook {len(targets)} ห้อง")
 
     timeout = aiohttp.ClientTimeout(total=45)
     headers = {"User-Agent": "GONGX3-BOT-Notifier/1.2 (+https://github.com)"}

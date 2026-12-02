@@ -43,6 +43,7 @@ jobs:
         env:
           MODE: ${{ inputs.mode || 'check' }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URLS: ${{ secrets.DISCORD_WEBHOOK_URLS }}
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           IGNORE_SHORTS: ${{ vars.IGNORE_SHORTS }}
           IGNORE_KEYWORDS: ${{ vars.IGNORE_KEYWORDS }}

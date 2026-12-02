@@ -111,6 +111,26 @@ Disable-ScheduledTask -TaskName "GONGX3 BOT"
 
 ---
 
+## ส่งแจ้งเตือนไปหลายห้อง / หลายเซิร์ฟเวอร์
+
+1. สร้าง webhook ในห้องของเซิร์ฟเวอร์ที่ 2 (คลิกขวาห้อง → Edit Channel → Integrations → Webhooks → New Webhook → Copy URL)
+2. repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**
+   - Name: `DISCORD_WEBHOOK_URLS`
+   - Secret: วาง URL ของ webhook ที่ 2
+3. ถ้าอยากส่งมากกว่า 2 ห้อง ให้ใส่หลาย URL ใน secret เดียวกัน คั่นด้วย comma
+
+```text
+https://discord.com/api/webhooks/111/aaa,https://discord.com/api/webhooks/222/bbb
+```
+
+- `DISCORD_WEBHOOK_URL` = ห้องหลัก (เดิม) ยังใช้ได้ตามปกติ
+- `DISCORD_WEBHOOK_URLS` = ห้องเพิ่มเติม (ใส่กี่ห้องก็ได้)
+- ทดสอบได้ด้วย Actions → Run workflow → mode `test` (จะยิงเข้าทุกห้อง)
+
+> หมายเหตุ: ถ้าตั้ง `NOTIFY_ROLE_ID` ไว้ ต้องเป็น role ID ที่มีอยู่จริงในแต่ละเซิร์ฟเวอร์ ไม่งั้นจะแสดงเป็นข้อความธรรมดา
+
+---
+
 ## ทดสอบบนเครื่องตัวเองก่อนก็ได้
 
 ```powershell
