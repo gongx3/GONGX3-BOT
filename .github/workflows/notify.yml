@@ -69,5 +69,16 @@ jobs:
           git config user.email "gongx3-bot@users.noreply.github.com"
           git add state
           git commit -m "state: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git pull --rebase --autostash origin "$GITHUB_REF_NAME" || true
-          git push origin "HEAD:$GITHUB_REF_NAME"
+
+          # ลอง push 3 ครั้ง (กัน GitHub ล่ม/ช้า แล้ว state ไม่ถูกบันทึกจนแจ้งซ้ำ)
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "$GITHUB_REF_NAME" || true
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              echo "push สำเร็จ (ครั้งที่ $attempt)"
+              exit 0
+            fi
+            echo "push ไม่สำเร็จ ลองใหม่ใน 10 วินาที..."
+            sleep 10
+          done
+          echo "::error::push state ไม่สำเร็จหลังลอง 3 ครั้ง"
+          exit 1
