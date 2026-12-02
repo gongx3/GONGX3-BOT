@@ -108,6 +108,34 @@ class YouTubeNotifier(commands.Bot):
         except discord.HTTPException:
             log.exception("ซิงก์ slash command ไม่สำเร็จ (บอทอาจไม่มี scope applications.commands)")
 
+        # ซิงก์ให้เซิร์ฟเวอร์อื่นที่บอทอยู่ด้วย (เช่น เพิ่งเชิญเข้ามาก่อนเปิดฟีเจอร์นี้)
+        if self.settings.guild_id:
+            for guild in self.guilds:
+                if guild.id == self.settings.guild_id:
+                    continue
+                await self._sync_guild_commands(guild)
+
+    async def on_guild_join(self, guild: discord.Guild) -> None:
+        """ซิงก์ slash command ให้เซิร์ฟเวอร์ที่เพิ่งเชิญบอทเข้า
+
+        ถ้าตั้ง GUILD_ID ไว้ discord.py จะซิงก์เฉพาะดิสหลักตอน on_ready
+        เซิร์ฟเวอร์อื่นจึงต้องซิงก์เองตรงนี้ ไม่งั้นจะไม่เห็นคำสั่งเลย
+        """
+        log.info("บอทถูกเชิญเข้าดิสใหม่: %s (id=%s)", guild.name, guild.id)
+        await self._sync_guild_commands(guild)
+
+    async def _sync_guild_commands(self, guild: discord.Guild) -> None:
+        try:
+            self.tree.copy_global_to(guild=guild)
+            synced = await self.tree.sync(guild=guild)
+            log.info(
+                "ซิงก์ slash command ในดิส %s สำเร็จ %d รายการ",
+                guild.name,
+                len(synced),
+            )
+        except discord.HTTPException:
+            log.exception("ซิงก์ slash command ในดิส %s ไม่สำเร็จ", guild.id)
+
     # ------------------------------------------------------------------ #
     # polling
     # ------------------------------------------------------------------ #
