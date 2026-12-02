@@ -35,6 +35,7 @@ class Settings:
     bot_name: str
     channels: tuple[ChannelConfig, ...]
     poll_interval: int
+    enable_poller: bool
     database_path: Path
     post_existing_on_first_run: bool
     max_video_age_hours: int
@@ -178,6 +179,7 @@ def load_settings() -> Settings:
         bot_name=(os.getenv("BOT_NAME") or "").strip(),
         channels=channels,
         poll_interval=poll_interval,
+        enable_poller=_env_bool("ENABLE_POLLER", True),
         database_path=database_path,
         post_existing_on_first_run=_env_bool("POST_EXISTING_ON_FIRST_RUN", False),
         max_video_age_hours=max_age,

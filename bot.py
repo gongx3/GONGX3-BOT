@@ -51,8 +51,14 @@ class YouTubeNotifier(commands.Bot):
     # ------------------------------------------------------------------ #
     async def setup_hook(self) -> None:
         self.session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30))
-        self._poll_task = asyncio.create_task(self._poll_loop(), name="youtube-poller")
-        log.info("เริ่มตรวจหาคลิปใหม่ทุก %d วินาที", self.settings.poll_interval)
+        if self.settings.enable_poller:
+            self._poll_task = asyncio.create_task(self._poll_loop(), name="youtube-poller")
+            log.info("เริ่มตรวจหาคลิปใหม่ทุก %d วินาที", self.settings.poll_interval)
+        else:
+            log.info(
+                "โหมด commands-only: ไม่ตรวจคลิปใหม่เอง (แจ้งเตือนมาจาก GitHub Actions) "
+                "— slash command ยังใช้ได้ตามปกติ"
+            )
 
     async def close(self) -> None:
         if self._poll_task is not None:
@@ -354,7 +360,11 @@ class YouTubeNotifier(commands.Bot):
             )
             lines = [
                 f"ช่องที่ติดตาม: **{len(settings.channels)}**",
-                f"ตรวจทุก: **{settings.poll_interval} วินาที**",
+                (
+                    f"ตรวจทุก: **{settings.poll_interval} วินาที**"
+                    if settings.enable_poller
+                    else "ตรวจอัตโนมัติ: **ปิด** (โหมด commands-only — ใช้ GitHub Actions แจ้งเตือน)"
+                ),
                 f"ตรวจล่าสุด: {last_poll}",
                 f"คลิปในฐานข้อมูล: **{total}** (แจ้งเตือนแล้ว **{notified}**)",
                 f"กันแจ้งซ้ำ: เปิดใช้งาน (SQLite)",
